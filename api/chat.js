@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 const { findUser, getSession, methodNotAllowed, readBody, requiredEnv, sendJson } = require("./_lib");
-=======
-const { getSession, methodNotAllowed, readBody, requiredEnv, sendJson } = require("./_lib");
->>>>>>> b01f7b2e1628ee29a222b637fe58d2ffe487e179
 
 const allowedModels = new Set([
   "claude-fable-5.2",
@@ -20,13 +16,9 @@ const allowedModels = new Set([
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return methodNotAllowed(res, ["POST"]);
   try {
-<<<<<<< HEAD
     const session = getSession(req);
     if (!session) return sendJson(res, 401, { error: "Masuk ke akun terlebih dahulu untuk menggunakan chat." });
     if (!(await findUser(session.email))) return sendJson(res, 401, { error: "Akun tidak ditemukan." });
-=======
-    if (!getSession(req)) return sendJson(res, 401, { error: "Masuk ke akun terlebih dahulu untuk menggunakan chat." });
->>>>>>> b01f7b2e1628ee29a222b637fe58d2ffe487e179
     const { model, messages } = await readBody(req);
     const baseUrl = requiredEnv("AI_BASE_URL").replace(/\/+$/, "");
     const apiKey = requiredEnv("AI_API_KEY");
@@ -54,12 +46,9 @@ module.exports = async function handler(req, res) {
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       console.error("AI provider request failed", upstream.status);
-<<<<<<< HEAD
       if (upstream.status === 429 || upstream.status === 503) {
         return sendJson(res, 503, { error: "Model sedang sibuk. Coba kirim ulang pesan beberapa saat lagi." });
       }
-=======
->>>>>>> b01f7b2e1628ee29a222b637fe58d2ffe487e179
       return sendJson(res, upstream.status >= 500 ? 502 : 400, {
         error: result.error?.message || result.message || "Penyedia AI menolak permintaan.",
       });
@@ -69,12 +58,9 @@ module.exports = async function handler(req, res) {
       console.error("AI provider returned an unsupported response shape");
       return sendJson(res, 502, { error: "Format jawaban dari penyedia AI tidak dikenali." });
     }
-<<<<<<< HEAD
     if (/service is busy|admission queue is full|temporarily overloaded/i.test(reply)) {
       return sendJson(res, 503, { error: "Model sedang sibuk. Coba kirim ulang pesan beberapa saat lagi." });
     }
-=======
->>>>>>> b01f7b2e1628ee29a222b637fe58d2ffe487e179
     return sendJson(res, 200, { reply });
   } catch (error) {
     console.error("Chat request failed", error.message);

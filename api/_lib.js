@@ -97,12 +97,8 @@ async function databaseRequest(action, values = {}) {
   if (!response.ok || !result || result.ok !== true) {
     console.error("Google Apps Script database request failed", response.status, result?.code || "invalid_response");
     const error = new Error(result?.error || "Database Google Sheets tidak dapat diakses.");
-<<<<<<< HEAD
     error.publicMessage = result?.error;
     if (result?.code) error.code = result.code;
-=======
-    if (result?.code === "EMAIL_EXISTS") error.code = "EMAIL_EXISTS";
->>>>>>> b01f7b2e1628ee29a222b637fe58d2ffe487e179
     throw error;
   }
   return result;
@@ -143,10 +139,7 @@ function validateCredentials(email, password) {
 module.exports = {
   clearSessionCookie,
   createUser,
-<<<<<<< HEAD
   databaseRequest,
-=======
->>>>>>> b01f7b2e1628ee29a222b637fe58d2ffe487e179
   findUser,
   getSession,
   hashPassword,
