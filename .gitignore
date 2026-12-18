@@ -1,5 +1,13 @@
+<<<<<<< HEAD
 .env
 .env.*
 !.env.example
 .vercel
 node_modules
+=======
+.env
+.env.*
+!.env.example
+.vercel
+node_modules
+>>>>>>> b01f7b2e1628ee29a222b637fe58d2ffe487e179
