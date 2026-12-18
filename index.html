@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbf6ea">
+    <title>FadhillahGPT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="aurora-scene" aria-hidden="true">
+      <span class="aurora-blob aurora-blob-one"></span>
+      <span class="aurora-blob aurora-blob-two"></span>
+      <span class="aurora-blob aurora-blob-three"></span>
+    </div>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/" aria-label="FadhillahGPT beranda">
+          <span class="brand-mark">F</span><span>Fadhillah<span class="brand-light">GPT</span></span>
+        </a>
+        <button class="new-chat" id="new-chat"><span aria-hidden="true">＋</span> Chat baru</button>
+        <div class="sidebar-caption">RIWAYAT CHAT</div>
+        <div class="history-list" id="history-list"></div>
+        <div class="sidebar-bottom">
+          <div class="user-card" id="user-card">
+            <span class="avatar" id="avatar">F</span>
+            <span class="user-email" id="user-email">Belum masuk</span>
+          </div>
+          <a class="sidebar-link" id="account-link" href="/login">Masuk / Daftar</a>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Buka menu">☰</button>
+          <div class="model-picker">
+            <label for="model-select" class="sr-only">Pilih model</label>
+            <select id="model-select">
+              <option>claude-fable-5.2</option>
+              <option>claude-opus-5.5</option>
+              <option>gpt-6.2-astra</option>
+              <option>gpt-6.2-sol</option>
+              <option>gemini-4-carbon</option>
+              <option>deepseek-v4.1-flash-1017</option>
+              <option>qwen4-max</option>
+              <option>glm-5.4</option>
+              <option>kimi-k3.1-pro</option>
+              <option>minimax-m4</option>
+            </select>
+            <span class="chevron">⌄</span>
+          </div>
+          <a class="top-login" id="top-login" href="/login">Masuk</a>
+        </header>
+
+        <section class="conversation" id="conversation" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <div class="welcome-symbol">✳</div>
+            <h1>Apa yang bisa saya bantu?</h1>
+            <p>Pilih model, tulis pertanyaan, lalu mulai percakapan.</p>
+            <div class="suggestions">
+              <button class="suggestion" data-prompt="Bantu saya menyusun rencana belajar yang realistis.">✦ <span>Buat rencana belajar</span></button>
+              <button class="suggestion" data-prompt="Jelaskan konsep yang sulit dengan contoh sederhana.">◈ <span>Jelaskan sebuah konsep</span></button>
+              <button class="suggestion" data-prompt="Bantu saya menyusun ide untuk proyek baru.">⌁ <span>Temukan ide baru</span></button>
+              <button class="suggestion" data-prompt="Tolong tinjau dan perbaiki tulisan saya.">✎ <span>Perbaiki tulisan</span></button>
+            </div>
+          </div>
+          <div class="messages" id="messages"></div>
+        </section>
+
+        <div class="composer-wrap">
+          <form class="composer" id="chat-form">
+            <label for="prompt" class="sr-only">Kirim pesan ke FadhillahGPT</label>
+            <textarea id="prompt" rows="1" placeholder="Tanyakan apa saja..." required></textarea>
+            <div class="composer-footer">
+              <span class="composer-note">FadhillahGPT dapat membuat kesalahan. Periksa informasi penting.</span>
+              <button class="send-button" id="send-button" type="submit" aria-label="Kirim pesan">↑</button>
+            </div>
+          </form>
+          <div class="footer-note">Percakapan tersimpan di browser ini.</div>
+        </div>
+      </main>
+    </div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
