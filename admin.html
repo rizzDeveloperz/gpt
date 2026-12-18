@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbf6ea">
+    <title>Admin — FadhillahGPT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="admin-page">
+    <div class="aurora-scene" aria-hidden="true">
+      <span class="aurora-blob aurora-blob-one"></span>
+      <span class="aurora-blob aurora-blob-two"></span>
+      <span class="aurora-blob aurora-blob-three"></span>
+    </div>
+    <header class="admin-topbar">
+      <a class="brand admin-brand" href="/">
+        <span class="brand-mark">F</span><span>Fadhillah<span class="brand-light">GPT</span></span>
+      </a>
+      <div class="admin-account">
+        <span id="admin-identity">Memuat akun…</span>
+        <span class="role-badge" id="admin-role"></span>
+        <button class="admin-button secondary" id="logout-button" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <section class="admin-heading">
+        <div>
+          <div class="eyebrow">RUANG KONTROL</div>
+          <h1>Dashboard admin</h1>
+          <p>Kelola akun dan pantau percakapan FadhillahGPT.</p>
+        </div>
+        <a class="admin-button secondary" href="/">← Kembali ke chat</a>
+      </section>
+
+      <p class="admin-notice" id="admin-notice" role="status" hidden></p>
+
+      <section class="admin-stats" aria-label="Ringkasan">
+        <article class="admin-stat"><span>Total pengguna</span><strong id="stat-users">—</strong></article>
+        <article class="admin-stat"><span>Admin</span><strong id="stat-admins">—</strong></article>
+        <article class="admin-stat"><span>Percakapan</span><strong id="stat-conversations">—</strong></article>
+        <article class="admin-stat"><span>Total pesan</span><strong id="stat-messages">—</strong></article>
+      </section>
+
+      <nav class="admin-tabs" aria-label="Bagian dashboard">
+        <button class="admin-tab active" id="users-tab" type="button" aria-selected="true">Pengguna</button>
+        <button class="admin-tab" id="conversations-tab" type="button" aria-selected="false">Percakapan</button>
+      </nav>
+
+      <section class="admin-panel" id="users-panel">
+        <div class="admin-panel-heading">
+          <div><h2>Pengguna</h2><p>Role baru saat registrasi selalu user.</p></div>
+          <input class="admin-search" id="users-search" type="search" placeholder="Cari email atau role…" aria-label="Cari pengguna">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Email</th><th>Terdaftar</th><th>Role</th><th>Aksi</th></tr></thead>
+            <tbody id="users-table"></tbody>
+          </table>
+        </div>
+        <p class="table-empty" id="users-empty" hidden>Tidak ada pengguna yang cocok.</p>
+      </section>
+
+      <section class="admin-panel" id="conversations-panel" hidden>
+        <div class="admin-panel-heading">
+          <div><h2>Percakapan</h2><p>Pesan pengguna dan jawaban AI dari Google Sheets.</p></div>
+          <input class="admin-search" id="conversations-search" type="search" placeholder="Cari judul atau email…" aria-label="Cari percakapan">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Judul</th><th>Pemilik</th><th>Pesan</th><th>Terakhir aktif</th><th>Aksi</th></tr></thead>
+            <tbody id="conversations-table"></tbody>
+          </table>
+        </div>
+        <p class="table-empty" id="conversations-empty" hidden>Tidak ada percakapan yang cocok.</p>
+      </section>
+    </main>
+
+    <dialog class="conversation-dialog" id="conversation-dialog">
+      <div class="dialog-heading">
+        <div><div class="eyebrow">DETAIL PERCAKAPAN</div><h2 id="dialog-title">Percakapan</h2><p id="dialog-owner"></p></div>
+        <button class="history-action dialog-close" id="dialog-close" type="button" aria-label="Tutup">×</button>
+      </div>
+      <div class="dialog-messages" id="dialog-messages"></div>
+    </dialog>
+    <script src="admin.js" defer></script>
+  </body>
+</html>
