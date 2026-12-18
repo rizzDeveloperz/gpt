@@ -1,6 +1,7 @@
 const models = Array.from(document.querySelectorAll("#model-select option"), (option) => option.value);
 const promptInput = document.querySelector("#prompt");
 const messagesEl = document.querySelector("#messages");
+const conversationEl = document.querySelector("#conversation");
 const welcomeEl = document.querySelector("#welcome");
 const form = document.querySelector("#chat-form");
 const sendButton = document.querySelector("#send-button");
@@ -35,19 +36,143 @@ function renderHistory() {
   });
 }
 
+function renderInline(container, text) {
+  const tokenPattern = /(\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*\*([^*\n]+)\*\*|__([^_\n]+)__|`([^`\n]+)`|\*([^*\n]+)\*|_([^_\n]+)_)/g;
+  let cursor = 0;
+  let match;
+
+  while ((match = tokenPattern.exec(text)) !== null) {
+    container.append(document.createTextNode(text.slice(cursor, match.index)));
+    let node;
+    if (match[2] && match[3]) {
+      node = document.createElement("a");
+      node.href = match[3];
+      node.target = "_blank";
+      node.rel = "noopener noreferrer";
+      node.textContent = match[2];
+    } else if (match[4] || match[5]) {
+      node = document.createElement("strong");
+      node.textContent = match[4] || match[5];
+    } else if (match[6]) {
+      node = document.createElement("code");
+      node.textContent = match[6];
+    } else {
+      node = document.createElement("em");
+      node.textContent = match[7] || match[8];
+    }
+    container.append(node);
+    cursor = tokenPattern.lastIndex;
+  }
+
+  container.append(document.createTextNode(text.slice(cursor)));
+}
+
+function isMarkdownBlockStart(line) {
+  return /^(?:#{1,3}\s|```|>\s?|(?:\d+[.)]|[-*+])\s+)/.test(line.trimStart());
+}
+
+function renderMarkdown(container, markdown) {
+  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+
+    if (/^```/.test(line.trim())) {
+      index += 1;
+      const codeLines = [];
+      while (index < lines.length && !/^```/.test(lines[index].trim())) {
+        codeLines.push(lines[index]);
+        index += 1;
+      }
+      if (index < lines.length) index += 1;
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.textContent = codeLines.join("\n");
+      pre.append(code);
+      container.append(pre);
+      continue;
+    }
+
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    if (heading) {
+      const headingEl = document.createElement(`h${heading[1].length + 1}`);
+      renderInline(headingEl, heading[2]);
+      container.append(headingEl);
+      index += 1;
+      continue;
+    }
+
+    const listMatch = /^\s*(\d+[.)]|[-*+])\s+(.+)$/.exec(line);
+    if (listMatch) {
+      const ordered = /^\d/.test(listMatch[1]);
+      const list = document.createElement(ordered ? "ol" : "ul");
+      while (index < lines.length) {
+        const item = /^\s*(\d+[.)]|[-*+])\s+(.+)$/.exec(lines[index]);
+        if (!item || /^\d/.test(item[1]) !== ordered) break;
+        const listItem = document.createElement("li");
+        renderInline(listItem, item[2]);
+        list.append(listItem);
+        index += 1;
+      }
+      container.append(list);
+      continue;
+    }
+
+    if (/^\s*>\s?/.test(line)) {
+      const quote = document.createElement("blockquote");
+      while (index < lines.length && /^\s*>\s?/.test(lines[index])) {
+        const paragraph = document.createElement("p");
+        renderInline(paragraph, lines[index].replace(/^\s*>\s?/, ""));
+        quote.append(paragraph);
+        index += 1;
+      }
+      container.append(quote);
+      continue;
+    }
+
+    const paragraph = document.createElement("p");
+    renderInline(paragraph, line);
+    index += 1;
+    while (index < lines.length && lines[index].trim() && !isMarkdownBlockStart(lines[index])) {
+      paragraph.append(document.createElement("br"));
+      renderInline(paragraph, lines[index]);
+      index += 1;
+    }
+    container.append(paragraph);
+  }
+}
+
+function scrollConversationToBottom() {
+  requestAnimationFrame(() => {
+    conversationEl.scrollTo({ top: conversationEl.scrollHeight, behavior: "smooth" });
+  });
+}
+
 function renderMessage(message) {
   const row = document.createElement("article");
   row.className = `message ${message.role}`;
   const body = document.createElement("div");
   body.className = "message-body";
   if (message.role === "assistant") {
+    const avatar = document.createElement("span");
+    avatar.className = "message-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = "✳";
+    row.append(avatar);
     const label = document.createElement("div");
     label.className = "message-role";
     label.textContent = "FadhillahGPT";
     body.append(label);
   }
   const text = document.createElement("div");
-  text.textContent = message.content;
+  text.className = "message-content";
+  if (message.role === "assistant") renderMarkdown(text, message.content);
+  else text.textContent = message.content;
   body.append(text);
   row.append(body);
   messagesEl.append(row);
@@ -60,6 +185,7 @@ function openConversation(id) {
   if (conversation) conversation.messages.forEach(renderMessage);
   welcomeEl.hidden = Boolean(conversation && conversation.messages.length);
   renderHistory();
+  if (conversation && conversation.messages.length) scrollConversationToBottom();
 }
 
 function createConversation() {
@@ -113,6 +239,7 @@ function pushMessage(role, content) {
   renderMessage(message);
   saveConversations();
   renderHistory();
+  scrollConversationToBottom();
 }
 
 async function sendMessage(content) {
@@ -136,6 +263,7 @@ async function sendMessage(content) {
   waitingBody.textContent = "Sedang berpikir…";
   waiting.append(waitingBody);
   messagesEl.append(waiting);
+  scrollConversationToBottom();
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -157,6 +285,7 @@ async function sendMessage(content) {
     errorBody.textContent = error.message || "Terjadi kesalahan.";
     errorRow.append(errorBody);
     messagesEl.append(errorRow);
+    scrollConversationToBottom();
   } finally {
     sendButton.disabled = false;
     promptInput.disabled = false;
