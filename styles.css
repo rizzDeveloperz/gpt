@@ -757,3 +757,116 @@ body {
   .message-avatar { width: 26px; height: 26px; flex-basis: 26px; border-radius: 9px; }
   .message-content { font-size: 13px; line-height: 1.75; }
 }
+
+.history-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  margin: 1px 0;
+  padding-right: 3px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  transition: background .2s, border-color .2s;
+}
+
+.history-row:hover,
+.history-row:focus-within,
+.history-row.active {
+  border-color: rgba(217, 169, 79, .12);
+  background: rgba(217, 169, 79, .075);
+}
+
+.history-row .history-item {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 8px 8px;
+  border-radius: 7px;
+  background: transparent;
+  color: #c4bcae;
+  font-size: 12px;
+}
+
+.history-row .history-item:hover,
+.history-row.active .history-item {
+  transform: none;
+  background: transparent;
+  color: #fffaf0;
+}
+
+.history-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+
+.history-row:hover .history-actions,
+.history-row:focus-within .history-actions,
+.history-row.active .history-actions { opacity: 1; pointer-events: auto; }
+
+.history-action {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #d7c9ae;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s, border-color .18s, color .18s, transform .18s;
+}
+
+.history-action:hover {
+  transform: translateY(-1px);
+  border-color: rgba(217, 169, 79, .25);
+  background: rgba(217, 169, 79, .14);
+  color: #ffe2a1;
+}
+
+.history-action.history-delete:hover {
+  border-color: rgba(224, 116, 87, .3);
+  background: rgba(224, 116, 87, .13);
+  color: #ffae99;
+}
+
+.history-rename-form {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+}
+
+.history-rename-input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid rgba(217, 169, 79, .45);
+  border-radius: 7px;
+  outline: none;
+  background: rgba(0, 0, 0, .24);
+  color: #fffaf0;
+  font: inherit;
+  font-size: 11px;
+}
+
+.history-rename-input:focus {
+  border-color: #d9a94f;
+  box-shadow: 0 0 0 2px rgba(217, 169, 79, .12);
+}
+
+.history-rename-form .history-action[type="submit"] { color: #d9e7bb; }
+
+@media (max-width: 700px) {
+  .history-actions { opacity: 1; pointer-events: auto; }
+  .history-row .history-item { font-size: 13px; }
+}

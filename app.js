@@ -9,6 +9,7 @@ const historyList = document.querySelector("#history-list");
 const storageKey = "fadhillahgpt-conversations";
 let conversations = loadConversations();
 let activeConversation = null;
+let renamingConversationId = null;
 let loggedInUser = null;
 
 function loadConversations() {
@@ -27,13 +28,112 @@ function saveConversations() {
 function renderHistory() {
   historyList.replaceChildren();
   conversations.forEach((conversation) => {
-    const button = document.createElement("button");
-    button.className = `history-item${conversation.id === activeConversation ? " active" : ""}`;
-    button.textContent = conversation.title || "Percakapan baru";
-    button.title = button.textContent;
-    button.addEventListener("click", () => openConversation(conversation.id));
-    historyList.append(button);
+    const title = conversation.title || "Percakapan baru";
+    const row = document.createElement("div");
+    row.className = `history-row${conversation.id === activeConversation ? " active" : ""}`;
+
+    if (conversation.id === renamingConversationId) {
+      const renameForm = document.createElement("form");
+      renameForm.className = "history-rename-form";
+      const input = document.createElement("input");
+      input.className = "history-rename-input";
+      input.type = "text";
+      input.maxLength = 60;
+      input.value = title;
+      input.setAttribute("aria-label", "Nama baru percakapan");
+      const saveButton = document.createElement("button");
+      saveButton.className = "history-action";
+      saveButton.type = "submit";
+      saveButton.textContent = "✓";
+      saveButton.title = "Simpan nama";
+      saveButton.setAttribute("aria-label", "Simpan nama percakapan");
+      const cancelButton = document.createElement("button");
+      cancelButton.className = "history-action";
+      cancelButton.type = "button";
+      cancelButton.textContent = "×";
+      cancelButton.title = "Batal";
+      cancelButton.setAttribute("aria-label", "Batalkan rename");
+      cancelButton.addEventListener("click", () => {
+        renamingConversationId = null;
+        renderHistory();
+      });
+      renameForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const newTitle = input.value.trim();
+        if (!newTitle) {
+          input.setCustomValidity("Nama chat tidak boleh kosong.");
+          input.reportValidity();
+          return;
+        }
+        conversation.title = newTitle.slice(0, 60);
+        renamingConversationId = null;
+        saveConversations();
+        renderHistory();
+      });
+      input.addEventListener("input", () => input.setCustomValidity(""));
+      renameForm.append(input, saveButton, cancelButton);
+      row.append(renameForm);
+      historyList.append(row);
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+      return;
+    }
+
+    const openButton = document.createElement("button");
+    openButton.className = "history-item";
+    openButton.type = "button";
+    openButton.textContent = title;
+    openButton.title = title;
+    openButton.addEventListener("click", () => openConversation(conversation.id));
+    const actions = document.createElement("div");
+    actions.className = "history-actions";
+    const renameButton = document.createElement("button");
+    renameButton.className = "history-action";
+    renameButton.type = "button";
+    renameButton.textContent = "✎";
+    renameButton.title = `Ubah nama: ${title}`;
+    renameButton.setAttribute("aria-label", `Ubah nama percakapan: ${title}`);
+    renameButton.addEventListener("click", () => {
+      renamingConversationId = conversation.id;
+      renderHistory();
+    });
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "history-action history-delete";
+    deleteButton.type = "button";
+    deleteButton.textContent = "×";
+    deleteButton.title = `Hapus: ${title}`;
+    deleteButton.setAttribute("aria-label", `Hapus percakapan: ${title}`);
+    deleteButton.addEventListener("click", () => deleteConversation(conversation.id));
+    actions.append(renameButton, deleteButton);
+    row.append(openButton, actions);
+    historyList.append(row);
   });
+}
+
+function deleteConversation(id) {
+  const conversation = conversations.find((item) => item.id === id);
+  if (!conversation) return;
+  const title = conversation.title || "Percakapan baru";
+  if (!window.confirm(`Hapus "${title}"? Percakapan ini tidak dapat dipulihkan.`)) return;
+
+  conversations = conversations.filter((item) => item.id !== id);
+  if (renamingConversationId === id) renamingConversationId = null;
+  saveConversations();
+
+  if (activeConversation === id) {
+    if (conversations.length) {
+      openConversation(conversations[0].id);
+    } else {
+      activeConversation = null;
+      messagesEl.replaceChildren();
+      welcomeEl.hidden = false;
+      renderHistory();
+    }
+    return;
+  }
+  renderHistory();
 }
 
 function renderInline(container, text) {
